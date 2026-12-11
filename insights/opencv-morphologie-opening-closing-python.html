@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenCV: Opening und Closing prüfen | Sara Hofmann</title>
+<meta name="description" content="Opening und Closing mit OpenCV und Python vergleichen: ausführbarer Code, Pixeländerungen, Kernel, Randbehandlung und Prüfplan für kleine Merkmale.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://sarahofmann.de/insights/opencv-morphologie-opening-closing-python">
+<link rel="alternate" hreflang="de" href="https://sarahofmann.de/insights/opencv-morphologie-opening-closing-python">
+<link rel="alternate" hreflang="en" href="https://sarahofmann.de/en/insights/opencv-morphology-opening-closing-python">
+<link rel="alternate" hreflang="x-default" href="https://sarahofmann.de/insights/opencv-morphologie-opening-closing-python">
+<meta property="og:type" content="article">
+<meta property="og:title" content="OpenCV-Morphologie: Opening und Closing mit Python prüfen">
+<meta property="og:description" content="Opening und Closing mit OpenCV und Python vergleichen: ausführbarer Code, Pixeländerungen, Kernel, Randbehandlung und Prüfplan für kleine Merkmale.">
+<meta property="og:url" content="https://sarahofmann.de/insights/opencv-morphologie-opening-closing-python">
+<meta property="og:locale" content="de_DE">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:site_name" content="Sara Hofmann">
+<meta property="article:published_time" content="2026-12-11">
+<meta property="article:modified_time" content="2026-12-11">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="OpenCV-Morphologie: Opening und Closing mit Python prüfen">
+<meta name="twitter:description" content="Opening und Closing mit OpenCV und Python vergleichen: ausführbarer Code, Pixeländerungen, Kernel, Randbehandlung und Prüfplan für kleine Merkmale.">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-v2-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/images/favicon-v2-16.png">
+<link rel="apple-touch-icon" href="/assets/images/favicon-v2-180.png">
+<link rel="stylesheet" href="/css/style.css?v=20260911">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "OpenCV-Morphologie: Opening und Closing mit Python prüfen",
+  "description": "Opening und Closing mit OpenCV und Python vergleichen: ausführbarer Code, Pixeländerungen, Kernel, Randbehandlung und Prüfplan für kleine Merkmale.",
+  "datePublished": "2026-12-11",
+  "dateModified": "2026-12-11",
+  "inLanguage": "de",
+  "mainEntityOfPage": "https://sarahofmann.de/insights/opencv-morphologie-opening-closing-python",
+  "author": {
+    "@type": "Person",
+    "name": "Sara Hofmann",
+    "url": "https://sarahofmann.de/uebermich",
+    "@id": "https://sarahofmann.de/uebermich#person"
+  },
+  "publisher": {
+    "@id": "https://sarahofmann.de/#business"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+<header class="site-header"><div class="site-header__inner">
+<a class="brand" href="/" aria-label="Sara Hofmann – Startseite"><img src="/assets/images/logo-transparent.png" alt="Sara Hofmann – Freelance Engineer &amp; Consultant" width="600" height="600"></a>
+<nav class="main-nav" id="main-nav" aria-label="Hauptnavigation"><ul class="main-nav__list"><li><a href="/uebermich">Über mich</a></li><li><a href="/consulting">Consulting</a></li><li><a href="/dozententaetigkeit">Dozententätigkeit</a></li><li><a href="/nachhilfe">Nachhilfe</a></li><li><a href="/kontakt">Kontakt</a></li></ul></nav>
+<div class="header-actions"><nav class="lang-switcher" aria-label="Sprache wählen">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>
+<a href="/insights/opencv-morphologie-opening-closing-python" lang="de" hreflang="de" aria-current="page">DE</a><span aria-hidden="true">/</span><a href="/en/insights/opencv-morphology-opening-closing-python" lang="en" hreflang="en">EN</a>
+</nav><a class="cv-badge" href="/lebenslauf" aria-label="Lebenslauf – wird aktualisiert">CV</a><button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button></div>
+</div></header>
+<main id="main"><article class="article article--technical">
+<a class="back-link" href="/insights">← Alle Insights</a>
+<p class="eyebrow">Bildverarbeitung · Python · Morphologie</p>
+<h1 class="gradient-text">OpenCV-Morphologie: Opening und Closing mit Python prüfen</h1>
+<p class="article__meta"><time datetime="2026-12-11">11. Dezember 2026</time> · Verfasst von <a href="/uebermich" rel="author">Sara Hofmann</a></p>
+
+<p><strong>Opening oder Closing mit OpenCV – und welche Prüfmerkmale verschwinden dabei?</strong> Morphologische Operationen können eine binäre Maske übersichtlicher machen. Ob die entfernte Struktur Bildrauschen oder der gesuchte Fehler war, wissen sie jedoch nicht. Dieser Leitfaden zeigt einen ausführbaren Python-Vergleich und einen Prüfplan, der Veränderungen sichtbar macht.</p>
+<p>Der <a href="/insights/opencv-schwellwert-otsu-adaptiv-python">Schwellwert-Leitfaden</a> erwähnt Morphologie als mögliche Nachverarbeitung. Hier wird dieser einzelne Verarbeitungsschritt isoliert untersucht: gleiche Eingabe, zwei getrennte Kandidaten und explizite Änderungszahlen. Sämtliche Masken sind synthetische Lehrbeispiele; sie enthalten keine Kunden- oder Arbeitgeberdaten.</p>
+<nav class="article-toc" aria-label="Inhaltsverzeichnis"><h2>Auf dieser Seite</h2><ul><li><a href="#wahl">Opening und Closing einordnen</a></li><li><a href="#python">Python-Beispiel ausführen</a></li><li><a href="#auswertung">Änderungen richtig interpretieren</a></li><li><a href="#parameter">Kernel und Bildrand prüfen</a></li><li><a href="#pruefplan">Prüfplan für reale Bilder</a></li></ul></nav>
+<h2 id="wahl">Opening und Closing sind keine semantische Fehlererkennung</h2>
+<p>Opening kombiniert Erosion und anschließende Dilatation; Closing verwendet die umgekehrte Reihenfolge. Das <a href="#quelle-1">offizielle OpenCV-Tutorial [1]</a> beschreibt die Grundlagen. Bei weißem Vordergrund kann Opening kleine weiße Strukturen entfernen, während Closing kleine schwarze Löcher schließen kann.</p>
+<p>Die fachliche Bedeutung ist davon unabhängig. Ein weißer Fleck kann ein unerwünschtes Segmentierungsartefakt sein – oder ein relevanter Partikel. Ein schwarzes Loch kann eine Lücke in der Maske darstellen – oder eine reale Fehlstelle im Bauteil. Vor jeder „Bereinigung“ sollte deshalb feststehen, welche Strukturen erhalten bleiben müssen.</p>
+<p>Meine Empfehlung: zunächst die unveränderte Maske als eigenen Vergleichskandidaten behalten. Eine längere Verarbeitungskette gewinnt nicht automatisch. Erst ein nachgewiesener Vorteil für die konkrete Prüfentscheidung rechtfertigt den zusätzlichen Schritt.</p>
+<h2 id="python">Python-Beispiel: zwei Kandidaten aus derselben Maske</h2>
+<p>Benötigt werden Python, NumPy und OpenCV. Das Beispiel wurde mit Python 3.14, NumPy 2.5.4 und OpenCV 4.13.0 geprüft. Als <code>morphology_comparison.py</code> speichern und mit <code>python morphology_comparison.py</code> ausführen. Es lädt keine Bilddateien und schreibt keine Ergebnisse auf die Festplatte.</p>
+<p>Die Eingabefunktion verlangt bewusst eine nicht leere, zweidimensionale <code>uint8</code>-Maske mit Werten 0 und 255. Diese Einschränkung ist der Vertrag dieses Lehrbeispiels, keine vollständige Beschreibung aller von OpenCV unterstützten Eingabeformate. Opening und Closing werden jeweils direkt auf die ursprüngliche Maske angewendet.</p>
+<pre role="region" tabindex="0" aria-label="Python: compare_morphology"><code class="language-python">import cv2 as cv
+import numpy as np
+
+
+def compare_morphology(mask, kernel_size=5):
+    if not isinstance(mask, np.ndarray):
+        raise ValueError("Expected a NumPy array.")
+    if mask.ndim != 2 or mask.dtype != np.uint8 or mask.size == 0:
+        raise ValueError("Expected a non-empty 2-D uint8 mask.")
+    if not np.isin(mask, [0, 255]).all():
+        raise ValueError("Mask values must be 0 or 255.")
+    if (type(kernel_size) is not int or kernel_size &lt; 1
+            or kernel_size % 2 == 0 or kernel_size &gt; min(mask.shape)):
+        raise ValueError("Kernel size must be odd and fit the mask.")
+
+    kernel = cv.getStructuringElement(
+        cv.MORPH_RECT, (kernel_size, kernel_size)
+    )
+    return {
+        name: cv.morphologyEx(
+            mask, operation, kernel, anchor=(-1, -1), iterations=1,
+            borderType=cv.BORDER_CONSTANT, borderValue=0
+        )
+        for name, operation in (
+            ("opening", cv.MORPH_OPEN), ("closing", cv.MORPH_CLOSE)
+        )
+    }
+
+
+def changed_pixels(before, after):
+    return {
+        "removed": int(np.count_nonzero((before == 255) &amp; (after == 0))),
+        "added": int(np.count_nonzero((before == 0) &amp; (after == 255))),
+    }
+
+
+if __name__ == "__main__":
+    mask = np.zeros((40, 50), dtype=np.uint8)
+    mask[8:24, 8:24] = 255
+    mask[14:17, 14:17] = 0
+    mask[30:33, 36:39] = 255
+    print("OpenCV:", cv.__version__)
+    for name, result in compare_morphology(mask).items():
+        print(name, changed_pixels(mask, result))</code></pre>
+<p>Die Maske enthält ein 16 × 16 Pixel großes Quadrat mit einem 3 × 3 Pixel großen Loch sowie einen getrennten 3 × 3 Pixel großen weißen Fleck. Der rechteckige Kernel ist 5 × 5 Pixel groß. Im unveränderten Beispiel ergibt sich:</p>
+<ul><li><strong>Opening:</strong> 9 entfernte und 0 hinzugefügte Vordergrundpixel.</li><li><strong>Closing:</strong> 0 entfernte und 9 hinzugefügte Vordergrundpixel.</li></ul>
+<p>Beim Opening verschwindet hier der kleine weiße Fleck. Beim Closing wird das kleine schwarze Loch gefüllt. Beide Ergebnisse können je nach Prüfaufgabe erwünscht oder falsch sein. Die Zahlen stammen aus der Ausführung des gezeigten synthetischen Beispiels; sie sind keine Produktionskennzahlen.</p>
+<h2 id="auswertung">Eine Änderungszahl ist noch kein Qualitätsmaß</h2>
+<p><code>changed_pixels</code> zählt getrennt, welche Pixel von weiß nach schwarz und welche von schwarz nach weiß wechseln. Die Trennung ist wichtig: Nur die Differenz der gesamten Vordergrundfläche zu betrachten könnte gleichzeitig entfernte und hinzugefügte Pixel verdecken.</p>
+<p>Auch diese beiden Zahlen sagen noch nicht, <em>wo</em> sich etwas geändert hat. Für die fachliche Prüfung empfiehlt sich eine räumliche Differenzdarstellung neben Originalbild und ursprünglicher Maske. Werden kritische Merkmale markiert, lässt sich direkt untersuchen, ob die Operation diese Merkmale verändert.</p>
+<p>Pixelzahlen sind außerdem keine Anzahl von Fehlerobjekten. Eine Operation kann einen schmalen Steg entfernen oder zwei Bereiche verbinden. Soll die Objektzahl bewertet werden, ist eine gesonderte Zusammenhangsanalyse mit festgelegter Nachbarschaft nötig. Die Funktionen und Statistiken dafür beschreibt die <a href="#quelle-3">OpenCV-Referenz zur Formanalyse [3]</a>. Der Beitrag zu <a href="/insights/opencv-pixelflaeche-konturflaeche-python">Pixelanzahl und Konturfläche</a> erklärt die unterschiedlichen Flächenbegriffe.</p>
+<h2 id="parameter">Drei Einstellungen gehören ins Prüfprotokoll</h2>
+<h3>Kernelgröße und -form</h3>
+<p>Das Strukturelement bestimmt die berücksichtigte Nachbarschaft. <code>getStructuringElement</code> unterstützt verschiedene Formen; die <a href="#quelle-2">Filter-API [2]</a> dokumentiert die Parameter. Das Beispiel verwendet einen zentrierten, rechteckigen Kernel und genau eine Iteration.</p>
+<p>Eine Kernelgröße ist keine universelle Flächenschwelle. Für ein langes, schmales Merkmal kann dieselbe Pixelanzahl etwas anderes bedeuten als für einen kompakten Fleck. Vergleichen Sie deshalb nicht nur größere und kleinere Quadrate, sondern auch dünne Linien, enge Spalten und Merkmale in verschiedenen Richtungen.</p>
+<h3>Vordergrunddefinition</h3>
+<p>Vor der Morphologie muss klar sein, ob das gesuchte Merkmal weiß oder schwarz dargestellt wird. Wird die Polarität der Segmentierung geändert, muss auch die Bedeutung der Operation erneut geprüft werden. Einen im einen Fall hilfreichen Schritt ungeprüft auf eine invertierte Maske zu übertragen, ist keine nachvollziehbare Prozessänderung.</p>
+<h3>Bildrand und Ausschnitt</h3>
+<p>Das Beispiel setzt <code>borderType=cv.BORDER_CONSTANT</code> und ausdrücklich <code>borderValue=0</code>. Außerhalb des jeweiligen Arrays wird damit Schwarz angenommen. Diese bewusste Randannahme ist nicht mit dem Weglassen des Parameters gleichzusetzen; OpenCV besitzt einen speziellen Standardrandwert für Morphologie. Die Details stehen in <a href="#quelle-2">Referenz [2]</a>.</p>
+<p>Ein enger Bildausschnitt kann dadurch andere Ergebnisse erzeugen als die Verarbeitung mit größerem Umgebungskontext. Prüfen Sie angeschnittene Objekte separat. Mehr Rand um ein Merkmal hilft nur, wenn er tatsächlich den relevanten Bildinhalt enthält; künstlich ergänzte schwarze Pixel ersetzen keine fehlende Aufnahmeinformation.</p>
+<p>Eine vollständig weiße 10 × 10 Pixel große Maske verliert beim Closing mit dem gezeigten 5 × 5 Kernel und der expliziten Nullrandbehandlung 64 Vordergrundpixel; nur der zentrale 6 × 6 Bereich bleibt weiß. Dieses getestete Gegenbeispiel zeigt, warum „Closing fügt nur Vordergrund hinzu“ für diese endliche Bildverarbeitung am Rand keine sichere Annahme ist.</p>
+<h2 id="pruefplan">Ein pragmatischer Prüfplan für industrielle Bildverarbeitung</h2>
+<ol>
+<li><strong>Erhaltungsanforderung definieren:</strong> Welche kleinen Flecken, Löcher, Stege oder Spalten müssen für die Entscheidung sichtbar bleiben?</li>
+<li><strong>Vergleichsbestand festlegen:</strong> Repräsentative reale Aufnahmen mit fachlich geprüften Referenzen auswählen. Einstellbilder und abschließende Bewertungsbilder getrennt halten.</li>
+<li><strong>Kandidaten einzeln vergleichen:</strong> Unveränderte Maske, Opening und Closing zunächst getrennt auswerten. Eine Kombination bildet einen weiteren, eigens zu prüfenden Kandidaten.</li>
+<li><strong>Gegenbeispiele ergänzen:</strong> Relevanter kleiner Partikel, echtes kleines Loch, dünnes Merkmal, benachbarte Objekte und Bildrandfälle gehören ausdrücklich in den Bestand.</li>
+<li><strong>Aufgabenbezogen entscheiden:</strong> Neben Änderungsbildern die eigentliche Prüfentscheidung bewerten. Akzeptanzkriterien vor dem abschließenden Vergleich festlegen.</li>
+<li><strong>Konfiguration dokumentieren:</strong> Eingabemaske, ROI, Kernel, Anker, Iterationen, Randbehandlung und Softwareversionen gemeinsam festhalten.</li>
+</ol>
+<p>Dieser Prüfplan ist eine eigene technische Empfehlung. Die automatisierten Gegenproben des Beitrags prüfen unter anderem das bekannte Fleck-/Loch-Beispiel, die Identität bei einem 1 × 1 Kernel, leeren Vordergrund und eine explizite Randwirkung. Sie ersetzen keine Bewertung realer Prüfaufnahmen.</p>
+<h2>Häufige Fragen</h2>
+<h3>Ist eine kleinere Kernelgröße automatisch sicher?</h3>
+<p>Nein. Auch ein kleiner Eingriff kann ein entscheidendes Merkmal verändern. Die passende Einstellung ergibt sich aus der Erhaltungsanforderung und den geprüften Aufnahmen, nicht allein aus einer kleinen Zahl im Parameterfeld.</p>
+<h3>Sollte ich Opening und Closing immer nacheinander einsetzen?</h3>
+<p>Nur wenn diese konkrete Kette geprüft wurde. Das Beispiel erzeugt bewusst zwei getrennte Ergebnisse. Aus deren Einzelbewertung folgt nicht automatisch, dass eine Kombination dieselben relevanten Merkmale erhält.</p>
+<aside class="article-next-step" aria-label="Passende Leistung"><h2>Eine Bildverarbeitungskette nachvollziehbar prüfen?</h2><p>Ich unterstütze bei industrieller Bildverarbeitung mit Python, prototypischer Auswertung von Bilddaten und verständlicher Dokumentation von Ergebnissen und Grenzen.</p><a class="text-link" href="/industrielle-bildverarbeitung-python">Bildverarbeitung mit Python →</a></aside>
+<h2>Primärquellen</h2>
+<ol><li id="quelle-1"><a href="https://docs.opencv.org/4.13.0/d9/d61/tutorial_py_morphological_ops.html">OpenCV 4.13: Morphological Transformations</a></li><li id="quelle-2"><a href="https://docs.opencv.org/4.13.0/d4/d86/group__imgproc__filter.html">OpenCV 4.13: Image Filtering – morphologyEx und getStructuringElement</a></li><li id="quelle-3"><a href="https://docs.opencv.org/4.13.0/d3/dc0/group__imgproc__shape.html">OpenCV 4.13: Structural Analysis and Shape Descriptors</a></li></ol>
+<p class="article__source-note">Quellen geprüft am 11. Dezember 2026. Code, synthetische Beispiele und Prüfplan sind eigene Lehrbeispiele und technische Empfehlungen. Es werden keine betrieblichen Bilder oder gemessenen Projektergebnisse veröffentlicht.</p>
+</article></main>
+<footer class="site-footer"><div class="container"><ul class="footer-nav"><li><a href="/insights">Insights</a></li><li><a href="/uebermich">Über mich</a></li><li><a href="/consulting">Consulting</a></li><li><a href="/dozententaetigkeit">Dozententätigkeit</a></li><li><a href="/nachhilfe">Nachhilfe</a></li><li><a href="/kontakt">Kontakt</a></li></ul><ul class="footer-legal"><li><a href="/impressum">Impressum</a></li><li><a href="/datenschutz">Datenschutz</a></li><li><a href="/agb">Allgemeine Geschäftsbedingungen (AGB)</a></li><li><a href="/widerruf">Widerruf</a></li></ul><p class="footer-bottom">© <span id="year"></span> Sara Hofmann</p></div></footer>
+<script src="/js/main.js?v=20260830"></script>
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"4eafad2b955d48a8a7260434095148f2"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
