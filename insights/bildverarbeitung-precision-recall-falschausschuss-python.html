@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bildverarbeitung: Precision, Recall, Falschausschuss | Sara Hofmann</title>
+<meta name="description" content="Teileentscheidungen mit Python auswerten: Konfusionsmatrix, Precision, Recall, Falschausschuss und ein getestetes Beispiel mit eindeutigen Nennern.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://sarahofmann.de/insights/bildverarbeitung-precision-recall-falschausschuss-python">
+<link rel="alternate" hreflang="de" href="https://sarahofmann.de/insights/bildverarbeitung-precision-recall-falschausschuss-python">
+<link rel="alternate" hreflang="en" href="https://sarahofmann.de/en/insights/machine-vision-precision-recall-false-rejection-python">
+<link rel="alternate" hreflang="x-default" href="https://sarahofmann.de/insights/bildverarbeitung-precision-recall-falschausschuss-python">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Bildverarbeitung validieren: Precision, Recall und Falschausschuss unterscheiden">
+<meta property="og:description" content="Teileentscheidungen mit Python auswerten: Konfusionsmatrix, Precision, Recall, Falschausschuss und ein getestetes Beispiel mit eindeutigen Nennern.">
+<meta property="og:url" content="https://sarahofmann.de/insights/bildverarbeitung-precision-recall-falschausschuss-python">
+<meta property="og:locale" content="de_DE">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:site_name" content="Sara Hofmann">
+<meta property="article:published_time" content="2026-12-26">
+<meta property="article:modified_time" content="2026-12-26">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Bildverarbeitung validieren: Precision, Recall und Falschausschuss unterscheiden">
+<meta name="twitter:description" content="Teileentscheidungen mit Python auswerten: Konfusionsmatrix, Precision, Recall, Falschausschuss und ein getestetes Beispiel mit eindeutigen Nennern.">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-v2-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/images/favicon-v2-16.png">
+<link rel="apple-touch-icon" href="/assets/images/favicon-v2-180.png">
+<link rel="stylesheet" href="/css/style.css?v=20260911">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Bildverarbeitung validieren: Precision, Recall und Falschausschuss unterscheiden",
+  "description": "Teileentscheidungen mit Python auswerten: Konfusionsmatrix, Precision, Recall, Falschausschuss und ein getestetes Beispiel mit eindeutigen Nennern.",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
+  "inLanguage": "de",
+  "mainEntityOfPage": "https://sarahofmann.de/insights/bildverarbeitung-precision-recall-falschausschuss-python",
+  "author": {
+    "@type": "Person",
+    "name": "Sara Hofmann",
+    "url": "https://sarahofmann.de/uebermich",
+    "@id": "https://sarahofmann.de/uebermich#person"
+  },
+  "publisher": {
+    "@id": "https://sarahofmann.de/#business"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Zum Inhalt springen</a>
+<header class="site-header"><div class="site-header__inner">
+<a class="brand" href="/" aria-label="Sara Hofmann – Startseite"><img src="/assets/images/logo-transparent.png" alt="Sara Hofmann – Freelance Engineer &amp; Consultant" width="600" height="600"></a>
+<nav class="main-nav" id="main-nav" aria-label="Hauptnavigation"><ul class="main-nav__list"><li><a href="/uebermich">Über mich</a></li><li><a href="/consulting">Consulting</a></li><li><a href="/dozententaetigkeit">Dozententätigkeit</a></li><li><a href="/nachhilfe">Nachhilfe</a></li><li><a href="/kontakt">Kontakt</a></li></ul></nav>
+<div class="header-actions"><nav class="lang-switcher" aria-label="Sprache wählen">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>
+<a href="/insights/bildverarbeitung-precision-recall-falschausschuss-python" lang="de" hreflang="de" aria-current="page">DE</a><span aria-hidden="true">/</span><a href="/en/insights/machine-vision-precision-recall-false-rejection-python" lang="en" hreflang="en">EN</a>
+</nav><a class="cv-badge" href="/lebenslauf" aria-label="Lebenslauf – wird aktualisiert">CV</a><button class="nav-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button></div>
+</div></header>
+<main id="main"><article class="article article--technical">
+<a class="back-link" href="/insights">← Alle Insights</a>
+<p class="eyebrow">Industrielle Bildverarbeitung · Python · Validierung</p>
+<h1 class="gradient-text">Bildverarbeitung validieren: Precision, Recall und Falschausschuss unterscheiden</h1>
+<p class="article__meta"><time datetime="2026-12-26">26. Dezember 2026</time> · Verfasst von <a href="/uebermich" rel="author">Sara Hofmann</a></p>
+<p><strong>Eine Prüflösung erkennt 99 Prozent aller Teile richtig. Ist sie damit gut genug?</strong> Diese Zahl allein beantwortet nicht, ob fehlerhafte Teile durchrutschen oder gute Teile unnötig aussortiert werden. Dieser Leitfaden zeigt, wie Sie Entscheidungen einer industriellen Bildverarbeitung auf Teilebene auswerten: mit einer Konfusionsmatrix, eindeutig definierten Nennern und einem ausführbaren Python-Beispiel.</p>
+<p>Der Beitrag ergänzt die Anleitungen zu <a href="/insights/opencv-schwellwert-otsu-adaptiv-python">Schwellwertverfahren</a> und <a href="/insights/opencv-morphologie-opening-closing-python">Opening und Closing</a>. Er bewertet die daraus abgeleitete Gut-/Schlechtentscheidung. Alle Zahlen sind synthetische Lehrbeispiele; sie beschreiben keine Anlage, keinen Kunden und keine gemessene Leistung.</p>
+<nav class="article-toc" aria-label="Inhaltsverzeichnis"><h2>Auf dieser Seite</h2><ul><li><a href="#einheit">Prüfeinheit und Referenz</a></li><li><a href="#kennzahlen">Kennzahlen und Nenner</a></li><li><a href="#python">Python-Beispiel</a></li><li><a href="#validierung">Einen belastbaren Vergleich planen</a></li></ul></nav>
+<h2 id="einheit">Zuerst festlegen: Was zählt als eine Prüfung?</h2>
+<p>Hier zählt genau ein physisches Teil mit genau einer abschließenden Entscheidung. Die Referenz ist eine zuvor fachlich festgelegte Gut-/Schlechtbewertung. <code>1</code> bedeutet fehlerhaft, <code>0</code> bedeutet gut. „Positiv“ heißt damit Fehler erkannt, nicht gutes Teil. Bei umgekehrter Klassenbelegung ändern sich die Bedeutungen der Kennzahlen.</p>
+<p>Ein Segmentierungsbild enthält viele Pixel. Gute Pixelwerte beweisen noch keine richtige Teileentscheidung. Die Auswertung unten erwartet deshalb bereits zusammengeführte Entscheidungen je Teil, keine Pixelmasken und keine einzelnen Kamerabilder. Wie mehrere Ansichten zu einer Entscheidung werden, muss die konkrete Prüfaufgabe vorher definieren.</p>
+<p>Die <a href="#quelle-1">offizielle Dokumentation zur Konfusionsmatrix [1]</a> ordnet tatsächliche Klassen den Zeilen und vorhergesagte Klassen den Spalten zu. Für unsere Klassenreihenfolge <code>[0, 1]</code> entsteht folgende Zuordnung.</p>
+<p class="article__source-note">Auf schmalen Bildschirmen die Tabelle seitlich verschieben; mit Tastatur den Tabellenbereich fokussieren und die Pfeiltasten verwenden.</p>
+<div class="article-table" role="region" aria-label="Konfusionsmatrix für Teileentscheidungen" tabindex="0"><table><caption>Vier mögliche Ergebnisse</caption><thead><tr><th scope="col">Referenz</th><th scope="col">Entscheidung: gut (0)</th><th scope="col">Entscheidung: fehlerhaft (1)</th></tr></thead><tbody><tr><th scope="row">Tatsächlich gut (0)</th><td>TN: richtig akzeptiert</td><td>FP: fälschlich abgelehnt</td></tr><tr><th scope="row">Tatsächlich fehlerhaft (1)</th><td>FN: Fehler übersehen</td><td>TP: Fehler erkannt</td></tr></tbody></table></div>
+<h2 id="kennzahlen">Precision, Recall und Falschausschuss haben verschiedene Nenner</h2>
+<p><strong>Recall = TP / (TP + FN):</strong> Welcher Anteil der tatsächlich fehlerhaften Teile wird erkannt? Der Nenner enthält alle fehlerhaften Referenzteile. Diese Definition entspricht <a href="#quelle-3">Recall in scikit-learn [3]</a>.</p>
+<p><strong>Precision = TP / (TP + FP):</strong> Welcher Anteil der als fehlerhaft eingestuften Teile ist tatsächlich fehlerhaft? Das ist eine Aussage über die abgelehnten Teile, nicht über alle guten Teile. Die Formel ist in der <a href="#quelle-2">Precision-Dokumentation [2]</a> definiert.</p>
+<p><strong>Falschausschussquote unter guten Teilen = FP / (TN + FP):</strong> Welcher Anteil der tatsächlich guten Teile wird abgelehnt? Diese Bezeichnung wird hier ausdrücklich mit diesem Nenner verwendet. <code>1 − Precision</code> wäre dagegen <code>FP / (TP + FP)</code>: der Anteil guter Teile unter den abgelehnten Teilen. Beide Größen sind sinnvoll, beantworten aber unterschiedliche Fragen. Einen Bericht deshalb nie nur mit „Fehlerrate“ beschriften.</p>
+<p><strong>Accuracy = (TP + TN) / N:</strong> Anteil aller richtigen Entscheidungen. Im eigenen Gegenbeispiel mit 1.000 Teilen und zehn Fehlerteilen erreicht eine Prüfung, die jedes Teil akzeptiert, 99 Prozent Accuracy. Ihr Recall ist trotzdem null: Alle zehn Fehlerteile werden übersehen. Diese Rechnung zeigt, warum die Gesamtquote ohne Klassenverteilung keine ausreichende Entscheidungsgrundlage ist.</p>
+<p>Ohne vorhergesagte Fehler ist Precision nicht definiert; ohne tatsächliche Fehler gilt das für Recall. Ohne gute Referenzteile ist unsere Falschausschussquote nicht definiert. Das Beispiel gibt dann bewusst <code>None</code> zurück. Das ist unsere eigene Berichtskonvention, nicht der Standardrückgabewert von scikit-learn. Dort steuert <code>zero_division</code> das Verhalten für Precision und Recall <a href="#quelle-2">[2]</a><a href="#quelle-3">[3]</a>. „Nicht auswertbar“ darf im Prüfbericht nicht unbemerkt zu „0 Prozent Fehler“ werden.</p>
+<h2 id="python">Ein ausführbares Python-Beispiel ohne Zusatzbibliotheken</h2>
+<p>Den folgenden Block als <code>evaluate_parts.py</code> speichern und mit <code>python evaluate_parts.py</code> ausführen. Er verwendet nur Python-Grundfunktionen; der automatisierte Beispieltest läuft mit Python 3.14. Die Funktion akzeptiert ausschließlich nicht leere, gleich lange Listen oder Tupel mit den Ganzzahlen 0 und 1. Zeichenketten, boolesche Werte und fehlende Labels werden abgelehnt. Beide Listen müssen in derselben Teile-Reihenfolge vorliegen.</p>
+<pre role="region" tabindex="0" aria-label="Python: Teileentscheidungen auswerten"><code class="language-python">def evaluate_parts(actual, predicted):
+    # Contract: equally sized, non-empty lists/tuples of integer 0 or 1.
+    if not isinstance(actual, (list, tuple)) or not isinstance(predicted, (list, tuple)):
+        raise ValueError("Expected lists or tuples")
+    if not actual or len(actual) != len(predicted):
+        raise ValueError("Expected equal, non-zero lengths")
+    if any(type(x) is not int or x not in (0, 1) for x in (*actual, *predicted)):
+        raise ValueError("Labels must be integer 0 or 1")
+
+    tn = fp = fn = tp = 0
+    for truth, decision in zip(actual, predicted):
+        if truth == 0:
+            if decision == 0:
+                tn += 1
+            else:
+                fp += 1
+        elif decision == 0:
+            fn += 1
+        else:
+            tp += 1
+
+    def ratio(numerator, denominator):
+        return numerator / denominator if denominator else None
+
+    return {
+        "tn": tn, "fp": fp, "fn": fn, "tp": tp,
+        "precision": ratio(tp, tp + fp),
+        "recall": ratio(tp, tp + fn),
+        "false_rejection": ratio(fp, tn + fp),
+        "accuracy": (tp + tn) / len(actual),
+    }
+
+
+if __name__ == "__main__":
+    actual = [1, 1, 1, 0, 0, 0, 0, 0, 0, 0]
+    predicted = [1, 0, 1, 1, 0, 0, 0, 0, 0, 0]
+    for name, value in evaluate_parts(actual, predicted).items():
+        print(f"{name}: {value}")</code></pre>
+<p>Erwartet werden <code>tn: 6</code>, <code>fp: 1</code>, <code>fn: 1</code> und <code>tp: 2</code>. Precision und Recall sind jeweils <code>2/3</code>, die Falschausschussquote ist <code>1/7</code> und Accuracy ist <code>0.8</code>. Obwohl Precision und Recall hier zufällig gleich sind, beziehen sie sich auf unterschiedliche Grundmengen. Der Unterschied zwischen <code>1/3</code> guten Teilen unter allen Ablehnungen und <code>1/7</code> Ablehnungen unter allen guten Teilen ist gerade der relevante Nennerwechsel.</p>
+<p>Der Code prüft keine Teilekennungen, keine Vollständigkeit des Lieferumfangs und keine Qualität der Referenzbewertung. Vertauschte Listenreihenfolgen gleicher Länge würden formal akzeptiert. Für reale Daten empfehle ich daher zuerst einen Abgleich über eindeutige Teilekennungen, eine Prüfung auf Duplikate und einen Vergleich erwarteter mit vorhandenen Kennungen. Unbekannte Referenzbewertungen separat zählen und fachlich klären, statt sie still als gut zu behandeln.</p>
+<h2 id="validierung">Wie aus Kennzahlen ein brauchbarer Methodenvergleich wird</h2>
+<ol><li><strong>Auftrag und Referenz dokumentieren.</strong> Welche Fehlerarten zählen, wer entscheidet bei Grenzfällen und welche Teile oder Bilder fehlen? Den Referenzstand versionieren. Ohne belastbare Referenz bleibt selbst eine korrekt gerechnete Matrix fachlich unsicher.</li>
+<li><strong>Abstimmung und Abschlussprüfung trennen.</strong> Mein Vorschlag: Parameter auf einem dafür vorgesehenen Bestand wählen und danach auf einem zurückgehaltenen Bestand prüfen. Mehrere Bilder desselben Teils gemeinsam behandeln. Für gruppierte Kreuzvalidierung bietet <a href="#quelle-4">GroupKFold [4]</a> nicht überlappende Gruppen; hier wird keine Kreuzvalidierung implementiert. Die Gruppierungsgrenze ist aufgabenspezifisch, etwa Teil, Charge oder Aufnahmeserie.</li>
+<li><strong>Kandidaten auf denselben Teilen vergleichen.</strong> Für unveränderte Referenzdaten pro Kandidat alle vier Zählwerte und Nenner ausgeben. Ein anderer Bildbestand ist kein sauberer direkter Vorher-/Nachhervergleich. Welche Kombination aus Schwellwert und Morphologie eingesetzt wurde, gehört zum Protokoll.</li>
+<li><strong>Bedingungen und Fehlerfälle aufschlüsseln.</strong> Zusätzlich zur Gesamtauswertung empfehle ich Teilmengen nach relevanten Bedingungen, etwa Beleuchtung oder Varianten. Kleine Teilmengen ausdrücklich kennzeichnen; eine fehlerfreie kleine Stichprobe ist kein Nachweis fehlerfreier Produktion.</li>
+<li><strong>Akzeptanz vorab vereinbaren.</strong> Anforderungen an übersehene Fehler und unnötige Ablehnungen aus der konkreten Aufgabe ableiten. Es gibt hier keinen universellen Grenzwert. Fallzahlen und Unsicherheit benötigen eine eigene statistische Planung; der kleine Rechner liefert keine Konfidenzintervalle und keine Freigabe.</li></ol>
+<p>Zur reproduzierbaren Ablage gehören Teilekennungen, Referenzversion, Bildstand, Parameter, Softwarestand, Zeitpunkt und Ausschlussgründe. Ein geänderter Grenzwert braucht eine erneute Auswertung. Für die geometrische Seite ergänzt der Beitrag über <a href="/insights/opencv-pixelflaeche-konturflaeche-python">Pixelanzahl und Konturfläche</a> die Frage, welche Messgröße überhaupt als Entscheidungsmerkmal dient.</p>
+<h2>Häufige Fragen</h2>
+<h3>Ist hoher Recall automatisch gut?</h3><p>Er beantwortet nur die Frage nach erkannten Fehlerteilen. Eine Prüfung, die alles ablehnt, erkennt zwar sämtliche vorhandenen Fehler, lehnt aber auch alle guten Teile ab. Deshalb gemeinsam mit Falschausschuss und den tatsächlichen Fallzahlen bewerten.</p>
+<h3>Kann ich den Code direkt auf Pixel anwenden?</h3><p>Die Rechnung lässt sich für binäre Labels auch pixelweise formulieren. Dann ist die Einheit jedoch ein Pixel, kein Teil. Die hier beschriebene Aussage über erkannte fehlerhafte Teile wäre damit nicht belegt.</p>
+<h3>Reichen zehn gute Ergebnisse für eine Freigabe?</h3><p>Der Rechner kann diese Entscheidung nicht treffen. Benötigt werden eine begründete Stichprobenplanung, repräsentative Bedingungen und fachlich vereinbarte Akzeptanzkriterien. Die gezeigten zehn Teile dienen nur der nachrechenbaren Erklärung.</p>
+<aside class="article-next-step" aria-label="Passende Leistung"><h2>Bildverarbeitung nachvollziehbar prüfen?</h2><p>Ich unterstütze bei Python-basierter industrieller Bildverarbeitung und der verständlichen Dokumentation technischer Entscheidungen.</p><a class="text-link" href="/industrielle-bildverarbeitung-python">Bildverarbeitung mit Python →</a></aside>
+<h2>Primärquellen</h2>
+<ol><li id="quelle-1"><a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html">scikit-learn: confusion_matrix – offizielle Dokumentation</a></li><li id="quelle-2"><a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_score.html">scikit-learn: precision_score – offizielle Dokumentation</a></li><li id="quelle-3"><a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.recall_score.html">scikit-learn: recall_score – offizielle Dokumentation</a></li><li id="quelle-4"><a href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GroupKFold.html">scikit-learn: GroupKFold – offizielle Dokumentation</a></li></ol>
+<p class="article__source-note">Quellen geprüft am 26. Dezember 2026. Formeln nach offizieller Dokumentation; Code, Zahlen und empfohlener Prüfablauf sind eigene Lehrbeispiele. Keine Produktionsvalidierung oder statistische Freigabe.</p>
+</article></main>
+<footer class="site-footer"><div class="container"><ul class="footer-nav"><li><a href="/insights">Insights</a></li><li><a href="/uebermich">Über mich</a></li><li><a href="/consulting">Consulting</a></li><li><a href="/dozententaetigkeit">Dozententätigkeit</a></li><li><a href="/nachhilfe">Nachhilfe</a></li><li><a href="/kontakt">Kontakt</a></li></ul><ul class="footer-legal"><li><a href="/impressum">Impressum</a></li><li><a href="/datenschutz">Datenschutz</a></li><li><a href="/agb">Allgemeine Geschäftsbedingungen (AGB)</a></li><li><a href="/widerruf">Widerruf</a></li></ul><p class="footer-bottom">© <span id="year"></span> Sara Hofmann</p></div></footer>
+<script src="/js/main.js?v=20260830"></script>
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"4eafad2b955d48a8a7260434095148f2"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

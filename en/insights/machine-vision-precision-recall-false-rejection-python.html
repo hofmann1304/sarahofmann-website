@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Machine vision: precision, recall, false rejection | Sara Hofmann</title>
+<meta name="description" content="Evaluate part decisions with Python: confusion matrix, precision, recall, false rejection and a tested example with explicit denominators.">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://sarahofmann.de/en/insights/machine-vision-precision-recall-false-rejection-python">
+<link rel="alternate" hreflang="de" href="https://sarahofmann.de/insights/bildverarbeitung-precision-recall-falschausschuss-python">
+<link rel="alternate" hreflang="en" href="https://sarahofmann.de/en/insights/machine-vision-precision-recall-false-rejection-python">
+<link rel="alternate" hreflang="x-default" href="https://sarahofmann.de/insights/bildverarbeitung-precision-recall-falschausschuss-python">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Validating machine vision: distinguish precision, recall and false rejection">
+<meta property="og:description" content="Evaluate part decisions with Python: confusion matrix, precision, recall, false rejection and a tested example with explicit denominators.">
+<meta property="og:url" content="https://sarahofmann.de/en/insights/machine-vision-precision-recall-false-rejection-python">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="de_DE">
+<meta property="og:site_name" content="Sara Hofmann">
+<meta property="article:published_time" content="2026-12-26">
+<meta property="article:modified_time" content="2026-12-26">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Validating machine vision: distinguish precision, recall and false rejection">
+<meta name="twitter:description" content="Evaluate part decisions with Python: confusion matrix, precision, recall, false rejection and a tested example with explicit denominators.">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/images/favicon-v2-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/images/favicon-v2-16.png">
+<link rel="apple-touch-icon" href="/assets/images/favicon-v2-180.png">
+<link rel="stylesheet" href="/css/style.css?v=20260911">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Validating machine vision: distinguish precision, recall and false rejection",
+  "description": "Evaluate part decisions with Python: confusion matrix, precision, recall, false rejection and a tested example with explicit denominators.",
+  "datePublished": "2026-12-26",
+  "dateModified": "2026-12-26",
+  "inLanguage": "en",
+  "mainEntityOfPage": "https://sarahofmann.de/en/insights/machine-vision-precision-recall-false-rejection-python",
+  "author": {
+    "@type": "Person",
+    "name": "Sara Hofmann",
+    "url": "https://sarahofmann.de/en/about",
+    "@id": "https://sarahofmann.de/uebermich#person"
+  },
+  "publisher": {
+    "@id": "https://sarahofmann.de/#business"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="site-header__inner">
+<a class="brand" href="/en/" aria-label="Sara Hofmann – Home"><img src="/assets/images/logo-transparent.png" alt="Sara Hofmann – Freelance Engineer &amp; Consultant" width="600" height="600"></a>
+<nav class="main-nav" id="main-nav" aria-label="Main navigation"><ul class="main-nav__list"><li><a href="/en/about">About</a></li><li><a href="/en/consulting">Consulting</a></li><li><a href="/en/lecturing">Lecturing</a></li><li><a href="/en/tutoring">Tutoring</a></li><li><a href="/en/contact">Contact</a></li></ul></nav>
+<div class="header-actions"><nav class="lang-switcher" aria-label="Choose language">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>
+<a href="/insights/bildverarbeitung-precision-recall-falschausschuss-python" lang="de" hreflang="de">DE</a><span aria-hidden="true">/</span><a href="/en/insights/machine-vision-precision-recall-false-rejection-python" lang="en" hreflang="en" aria-current="page">EN</a>
+</nav><a class="cv-badge" href="/en/cv" aria-label="CV – currently being updated">CV</a><button class="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav"><span></span><span></span><span></span></button></div>
+</div></header>
+<main id="main"><article class="article article--technical">
+<a class="back-link" href="/en/insights">← All insights</a>
+<p class="eyebrow">Industrial machine vision · Python · Validation</p>
+<h1 class="gradient-text">Validating machine vision: distinguish precision, recall and false rejection</h1>
+<p class="article__meta"><time datetime="2026-12-26">26 December 2026</time> · Written by <a href="/en/about" rel="author">Sara Hofmann</a></p>
+<p><strong>An inspection system classifies 99 percent of all parts correctly. Is that good enough?</strong> That number alone does not tell you whether defective parts escape or acceptable parts are rejected unnecessarily. This guide evaluates industrial machine-vision decisions at part level, using a confusion matrix, explicit denominators and an executable Python example.</p>
+<p>It complements the guides to <a href="/en/insights/opencv-thresholding-otsu-adaptive-python">thresholding</a> and <a href="/en/insights/opencv-morphology-opening-closing-python">opening and closing</a>. It evaluates the resulting accept/reject decision. Every number is a synthetic teaching example, describing no plant, client or measured performance.</p>
+<nav class="article-toc" aria-label="Table of contents"><h2>On this page</h2><ul><li><a href="#unit">Inspection unit and reference</a></li><li><a href="#metrics">Metrics and denominators</a></li><li><a href="#python">Python example</a></li><li><a href="#validation">Planning a useful comparison</a></li></ul></nav>
+<h2 id="unit">First define what counts as one inspection</h2>
+<p>Here, one physical part with one final decision counts as one observation. The reference is a previously established, technically reviewed acceptable/defective assessment. <code>1</code> means defective and <code>0</code> means acceptable. “Positive” therefore means defect detected, not good part. Reversing the class assignment changes the meaning of the metrics.</p>
+<p>A segmentation image contains many pixels. Good pixel-level results do not prove correct part decisions. The evaluation below therefore expects decisions already aggregated per part, rather than pixel masks or individual camera images. The inspection task must first define how multiple views produce a single decision.</p>
+<p>The <a href="#source-1">official confusion-matrix documentation [1]</a> places actual classes in rows and predicted classes in columns. With our class order <code>[0, 1]</code>, the mapping is as follows.</p>
+<p class="article__source-note">On narrow screens, scroll the table horizontally; with a keyboard, focus the table region and use the arrow keys.</p>
+<div class="article-table" role="region" aria-label="Confusion matrix for part decisions" tabindex="0"><table><caption>Four possible outcomes</caption><thead><tr><th scope="col">Reference</th><th scope="col">Decision: acceptable (0)</th><th scope="col">Decision: defective (1)</th></tr></thead><tbody><tr><th scope="row">Actually acceptable (0)</th><td>TN: correctly accepted</td><td>FP: incorrectly rejected</td></tr><tr><th scope="row">Actually defective (1)</th><td>FN: defect missed</td><td>TP: defect detected</td></tr></tbody></table></div>
+<h2 id="metrics">Precision, recall and false rejection use different denominators</h2>
+<p><strong>Recall = TP / (TP + FN):</strong> What fraction of the actually defective parts is detected? Its denominator contains every defective reference part. This follows the <a href="#source-3">scikit-learn recall definition [3]</a>.</p>
+<p><strong>Precision = TP / (TP + FP):</strong> What fraction of the parts classified as defective is actually defective? This describes rejected parts, not the entire acceptable population. The formula is defined in the <a href="#source-2">precision documentation [2]</a>.</p>
+<p><strong>False-rejection rate among acceptable parts = FP / (TN + FP):</strong> What fraction of the actually acceptable parts is rejected? This article explicitly uses that denominator. In contrast, <code>1 − precision</code> is <code>FP / (TP + FP)</code>: the fraction of acceptable parts among rejected parts. Both quantities can be useful, but they answer different questions. Avoid labelling either simply “error rate”.</p>
+<p><strong>Accuracy = (TP + TN) / N:</strong> The fraction of all decisions that are correct. In our own counterexample with 1,000 parts and ten defective parts, an inspection that accepts every part reaches 99 percent accuracy. Its recall is nevertheless zero: it misses all ten defective parts. This calculation shows why the overall fraction without the class distribution is an insufficient basis for a decision.</p>
+<p>With no predicted defects, precision is undefined; with no actual defects, recall is undefined. With no acceptable reference parts, our false-rejection rate is undefined. The example deliberately returns <code>None</code> in those cases. This is our own reporting convention, not scikit-learn's default return value. There, <code>zero_division</code> controls this behaviour for precision and recall <a href="#source-2">[2]</a><a href="#source-3">[3]</a>. “Not evaluable” must not silently become “zero percent errors” in an inspection report.</p>
+<h2 id="python">An executable Python example without extra libraries</h2>
+<p>Save the following block as <code>evaluate_parts.py</code> and run <code>python evaluate_parts.py</code>. It uses only Python built-ins; the automated example test runs on Python 3.14. The function accepts only non-empty lists or tuples of equal length containing integers 0 and 1. Strings, boolean values and missing labels are rejected. Both sequences must follow the same part order.</p>
+<pre role="region" tabindex="0" aria-label="Python: evaluate part decisions"><code class="language-python">def evaluate_parts(actual, predicted):
+    # Contract: equally sized, non-empty lists/tuples of integer 0 or 1.
+    if not isinstance(actual, (list, tuple)) or not isinstance(predicted, (list, tuple)):
+        raise ValueError("Expected lists or tuples")
+    if not actual or len(actual) != len(predicted):
+        raise ValueError("Expected equal, non-zero lengths")
+    if any(type(x) is not int or x not in (0, 1) for x in (*actual, *predicted)):
+        raise ValueError("Labels must be integer 0 or 1")
+
+    tn = fp = fn = tp = 0
+    for truth, decision in zip(actual, predicted):
+        if truth == 0:
+            if decision == 0:
+                tn += 1
+            else:
+                fp += 1
+        elif decision == 0:
+            fn += 1
+        else:
+            tp += 1
+
+    def ratio(numerator, denominator):
+        return numerator / denominator if denominator else None
+
+    return {
+        "tn": tn, "fp": fp, "fn": fn, "tp": tp,
+        "precision": ratio(tp, tp + fp),
+        "recall": ratio(tp, tp + fn),
+        "false_rejection": ratio(fp, tn + fp),
+        "accuracy": (tp + tn) / len(actual),
+    }
+
+
+if __name__ == "__main__":
+    actual = [1, 1, 1, 0, 0, 0, 0, 0, 0, 0]
+    predicted = [1, 0, 1, 1, 0, 0, 0, 0, 0, 0]
+    for name, value in evaluate_parts(actual, predicted).items():
+        print(f"{name}: {value}")</code></pre>
+<p>Expected counts are <code>tn: 6</code>, <code>fp: 1</code>, <code>fn: 1</code> and <code>tp: 2</code>. Precision and recall both equal <code>2/3</code>, false rejection is <code>1/7</code>, and accuracy is <code>0.8</code>. Precision and recall happen to match here, but describe different populations. The difference between <code>1/3</code> acceptable parts among rejections and <code>1/7</code> rejections among acceptable parts is precisely the denominator change that matters.</p>
+<p>The code does not check part identifiers, completeness of the delivery or the quality of the reference assessment. Incorrectly reordered sequences of equal length would pass its input checks. For real data, I therefore recommend first matching by unique part identifiers, checking duplicates and comparing expected with available identifiers. Count unknown reference labels separately and resolve them technically instead of silently treating them as acceptable.</p>
+<h2 id="validation">Turning metrics into a useful method comparison</h2>
+<ol><li><strong>Document the task and reference.</strong> Which defect types count, who resolves borderline cases, and which parts or images are missing? Version the reference assessment. Without a reliable reference, even a correctly calculated matrix remains technically uncertain.</li>
+<li><strong>Separate tuning from final evaluation.</strong> My recommendation is to choose parameters on a designated set, then evaluate on a held-out set. Keep multiple images of the same part together. For grouped cross-validation, <a href="#source-4">GroupKFold [4]</a> provides non-overlapping groups; this example implements no cross-validation. The grouping boundary depends on the task, such as part, batch or acquisition sequence.</li>
+<li><strong>Compare candidates on the same parts.</strong> With unchanged reference data, report all four counts and denominators per candidate. A different image set does not provide a clean direct before/after comparison. Record the threshold and morphology combination used.</li>
+<li><strong>Break down conditions and failures.</strong> In addition to overall evaluation, I recommend subsets for relevant conditions, such as illumination or variants. Explicitly identify small subsets; an error-free small sample does not prove error-free production.</li>
+<li><strong>Agree acceptance criteria in advance.</strong> Derive requirements for missed defects and unnecessary rejection from the actual task. This article provides no universal threshold. Sample sizes and uncertainty need their own statistical plan; the small calculator provides neither confidence intervals nor approval.</li></ol>
+<p>For reproducibility, retain part identifiers, reference version, image set, parameters, software revision, timestamp and exclusion reasons. A changed decision threshold requires a new evaluation. For the geometric side, the guide to <a href="/en/insights/opencv-pixel-area-contour-area-python">pixel count and contour area</a> complements the question of which measurement actually drives the decision.</p>
+<h2>Frequently asked questions</h2>
+<h3>Is high recall automatically good?</h3><p>It only answers the question of detected defective parts. A system that rejects everything detects all existing defects but also rejects every acceptable part. Assess recall together with false rejection and the actual sample counts.</p>
+<h3>Can I apply this code directly to pixels?</h3><p>The calculation can also be formulated for binary pixel labels. The unit would then be a pixel rather than a part. That would not substantiate the statement about detected defective parts discussed here.</p>
+<h3>Are ten good results enough for approval?</h3><p>The calculator cannot make that decision. A justified sampling plan, representative conditions and technically agreed acceptance criteria are needed. The ten example parts only make the explanation easy to verify.</p>
+<aside class="article-next-step" aria-label="Related service"><h2>Need a traceable machine-vision evaluation?</h2><p>I support Python-based industrial machine vision and clear documentation of technical decisions.</p><a class="text-link" href="/en/industrial-machine-vision-python">Machine vision with Python →</a></aside>
+<h2>Primary sources</h2>
+<ol><li id="source-1"><a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.confusion_matrix.html">scikit-learn: confusion_matrix – official documentation</a></li><li id="source-2"><a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.precision_score.html">scikit-learn: precision_score – official documentation</a></li><li id="source-3"><a href="https://scikit-learn.org/stable/modules/generated/sklearn.metrics.recall_score.html">scikit-learn: recall_score – official documentation</a></li><li id="source-4"><a href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GroupKFold.html">scikit-learn: GroupKFold – official documentation</a></li></ol>
+<p class="article__source-note">Sources checked on 26 December 2026. Formulas follow official documentation; code, numbers and the recommended evaluation workflow are original teaching examples. No production validation or statistical approval.</p>
+</article></main>
+<footer class="site-footer"><div class="container"><ul class="footer-nav"><li><a href="/en/insights">Insights</a></li><li><a href="/en/about">About</a></li><li><a href="/en/consulting">Consulting</a></li><li><a href="/en/lecturing">Lecturing</a></li><li><a href="/en/tutoring">Tutoring</a></li><li><a href="/en/contact">Contact</a></li></ul><ul class="footer-legal"><li><a href="/impressum">Legal notice (German)</a></li><li><a href="/datenschutz">Privacy policy (German)</a></li><li><a href="/agb">Terms (German)</a></li><li><a href="/widerruf">Cancellation policy (German)</a></li></ul><p class="footer-bottom">© <span id="year"></span> Sara Hofmann</p></div></footer>
+<script src="/js/main.js?v=20260830"></script>
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"4eafad2b955d48a8a7260434095148f2"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

@@ -14,8 +14,8 @@
   <url><loc>https://sarahofmann.de/en/tutoring</loc><lastmod>2026-08-30</lastmod></url>
   <url><loc>https://sarahofmann.de/kontakt</loc><lastmod>2026-08-30</lastmod></url>
   <url><loc>https://sarahofmann.de/en/contact</loc><lastmod>2026-08-30</lastmod></url>
-  <url><loc>https://sarahofmann.de/insights</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://sarahofmann.de/en/insights</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://sarahofmann.de/insights</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://sarahofmann.de/en/insights</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://sarahofmann.de/insights/opencv-morphologie-opening-closing-python</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://sarahofmann.de/en/insights/opencv-morphology-opening-closing-python</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://sarahofmann.de/insights/simulink-solver-feste-variable-schrittweite</loc><lastmod>2026-11-27</lastmod></url>
@@ -37,4 +37,6 @@
   <url><loc>https://sarahofmann.de/insights/effektive-nachhilfe</loc></url>
   <url><loc>https://sarahofmann.de/insights/beruf-studium-balance</loc></url>
   <url><loc>https://sarahofmann.de/insights/matlab-simulink</loc></url>
+  <url><loc>https://sarahofmann.de/insights/bildverarbeitung-precision-recall-falschausschuss-python</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://sarahofmann.de/en/insights/machine-vision-precision-recall-false-rejection-python</loc><lastmod>2026-12-26</lastmod></url>
 </urlset>
